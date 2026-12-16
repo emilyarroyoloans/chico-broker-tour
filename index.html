@@ -31,7 +31,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 select,input[type=time]{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .row2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin-bottom:12px}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-button,.btn{font:inherit;font-size:14.5px;font-weight:600;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button,.btn{font:inherit;font-size:14.5px;font-weight:600;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px}.btn .ws{font-weight:400;font-size:12.5px;display:block;line-height:1.2}.btn:has(.ws){flex-direction:column;gap:0;padding-top:6px;padding-bottom:6px}
 button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .summary{background:var(--acc2);border-radius:12px;padding:12px 14px;margin:12px 0}
 .summary b{font-size:22px}
@@ -175,7 +175,7 @@ function render(){
   const origin=start===0?D.start.full:start?S[start-1].full:null;
   const stops=order.map(i=>S[i].full);if(endFull&&stops.length)stops.push(endFull);let legs=[],k=0,o=origin;
   while(k<stops.length){const chunk=stops.slice(k,k+10);legs.push({o,from:k+1,to:k+chunk.length,d:chunk[chunk.length-1],w:chunk.slice(0,-1)});o=chunk[chunk.length-1];k+=chunk.length}
-  document.getElementById('go').innerHTML=legs.map((l,n)=>`<div class="leg"><div class="t">${(()=>{const hi=Math.min(l.to,order.length),fin=l.to>order.length?' + your finish':'';const rng=hi>l.from?`stops ${l.from}–${hi}`:l.from<=hi?`stop ${l.from}`:'';return (legs.length>1?`Part ${n+1}: `:'')+(rng?rng[0].toUpperCase()+rng.slice(1):'')+(rng?fin:'Your finish')})()}${n===0&&!l.o?' from your current location':''}</div><div class="apps"><a class="btn pri" href="${esc(aUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Apple Maps</a><a class="btn pri" href="${esc(gUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Google Maps</a>${l.from<=order.length?`<a class="btn" href="${esc(wUrl(S[order[l.from-1]]))}" target="_blank" rel="noopener">Waze to stop ${l.from}</a>`:''}</div></div>`).join('');
+  document.getElementById('go').innerHTML=legs.map((l,n)=>`<div class="leg"><div class="t">${(()=>{const hi=Math.min(l.to,order.length),fin=l.to>order.length?' + your finish':'';const rng=hi>l.from?`stops ${l.from}–${hi}`:l.from<=hi?`stop ${l.from}`:'';return (legs.length>1?`Part ${n+1}: `:'')+(rng?rng[0].toUpperCase()+rng.slice(1):'')+(rng?fin:'Your finish')})()}${n===0&&!l.o?' from your current location':''}</div><div class="apps"><a class="btn pri" href="${esc(aUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Apple Maps</a><a class="btn pri" href="${esc(gUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Google Maps</a>${l.from<=order.length?`<a class="btn" href="${esc(wUrl(S[order[l.from-1]]))}" target="_blank" rel="noopener">Waze<span class="ws">to stop ${l.from}</span></a>`:''}</div></div>`).join('');
   // list
   const rows=S.map((s,i)=>[i,s]);
   document.getElementById('cnt').textContent=`· ${sel.size} of ${N} added`;
