@@ -38,7 +38,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .go{display:grid;gap:8px}
 .leg{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .leg:first-child{border-top:0}
-.leg .t{font-size:13.5px;color:var(--mut)}
+.leg .t{font-size:15px;font-weight:600;color:var(--ink)}
 .apps{display:flex;gap:8px;flex-wrap:wrap}
 .apps .btn{flex:1 1 120px}
 .btn.pri{background:#111;color:#fff;border-color:#111}
@@ -91,6 +91,7 @@ footer{max-width:1240px;margin:0 auto;padding:8px 16px 32px;color:var(--mut);fon
 body.mopen #mapwrap{transform:none;visibility:visible}
 #mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;position:sticky;top:0;background:var(--card);z-index:1;border-bottom:1px solid var(--line)}#mhd b{font-size:17px}
 }
+.splitnote{font-size:14px;margin:4px 0 10px;color:var(--ink)}.leg .tn{font-weight:400;font-size:13px;color:var(--mut,#5f5c57)}
 </style>
 </head>
 <body>
@@ -109,7 +110,7 @@ body.mopen #mapwrap{transform:none;visibility:visible}
 <h2>Get directions</h2>
 <div><label for="from">Starting from</label><select id="from"></select><input type="hidden" id="leave" value="09:15"></div>
 <div class="endbox"><label for="to">Where do you want to finish?</label><select id="to"><option value="L">At the last home</option><option value="P">Back at Lakeside Pavilion</option><option value="A">Somewhere else (type an address)</option></select><input type="text" id="toAddr" placeholder="Address or place, e.g. 2565 Esplanade, Chico" autocomplete="street-address" hidden></div>
-<p class="note mapsnote">Google Maps and Apple Maps take up to 10 stops at a time, so longer tours open in parts. Waze goes one stop at a time: use the Waze button under each home. Apple Maps multi-stop links need iOS 18.4 or later.</p>
+<p class="note mapsnote">Waze goes one stop at a time. Apple Maps multi-stop links need iOS 18.4 or later.</p>
 <div class="summary" id="sum"></div>
 <div class="go" id="go"></div>
 </section>
@@ -174,8 +175,8 @@ function render(){
   // legs
   const origin=start===0?D.start.full:start?S[start-1].full:null;
   const stops=order.map(i=>S[i].full);if(endFull&&stops.length)stops.push(endFull);let legs=[],k=0,o=origin;
-  while(k<stops.length){const chunk=stops.slice(k,k+10);legs.push({o,from:k+1,to:k+chunk.length,d:chunk[chunk.length-1],w:chunk.slice(0,-1)});o=chunk[chunk.length-1];k+=chunk.length}
-  document.getElementById('go').innerHTML=legs.map((l,n)=>`<div class="leg"><div class="t">${(()=>{const hi=Math.min(l.to,order.length),fin=l.to>order.length?' + your finish':'';const rng=hi>l.from?`stops ${l.from}–${hi}`:l.from<=hi?`stop ${l.from}`:'';return (legs.length>1?`Part ${n+1}: `:'')+(rng?rng[0].toUpperCase()+rng.slice(1):'')+(rng?fin:'Your finish')})()}${n===0&&!l.o?' from your current location':''}</div><div class="apps"><a class="btn pri" href="${esc(aUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Apple Maps</a><a class="btn pri" href="${esc(gUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Google Maps</a>${l.from<=order.length?`<a class="btn" href="${esc(wUrl(S[order[l.from-1]]))}" target="_blank" rel="noopener">Waze<span class="ws">to stop ${l.from}</span></a>`:''}</div></div>`).join('');
+  const nL=Math.ceil(stops.length/10)||1,sz=Math.ceil(stops.length/nL);while(k<stops.length){const chunk=stops.slice(k,k+sz);legs.push({o,from:k+1,to:k+chunk.length,d:chunk[chunk.length-1],w:chunk.slice(0,-1)});o=chunk[chunk.length-1];k+=chunk.length}
+  document.getElementById('go').innerHTML=(legs.length>1?`<p class="splitnote">Maps apps only hold 10 stops at a time, so your route comes in ${legs.length} pieces. Open the first one. When you reach its last home, come back here and open the next.</p>`:'')+legs.map((l,n)=>`<div class="leg"><div class="t">${(()=>{const hi=Math.min(l.to,order.length),fin=l.to>order.length?' + your finish':'';const tn=order.slice(l.from-1,hi).map(i=>'#'+S[i].n).join(', ');const rng=hi>l.from?`stops ${l.from}–${hi}`:l.from<=hi?`stop ${l.from}`:'';const head=legs.length>1?(n===0?'First':n===legs.length-1?'Last':'Next')+': ':'';return head+(rng?rng+fin:'your finish')+(tn?`<div class="tn">Tour ${tn}</div>`:'')})()}${n===0&&!l.o?' from your current location':''}</div><div class="apps"><a class="btn pri" href="${esc(aUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Apple Maps</a><a class="btn pri" href="${esc(gUrl(l.o,l.d,l.w))}" target="_blank" rel="noopener">Google Maps</a>${l.from<=order.length?`<a class="btn" href="${esc(wUrl(S[order[l.from-1]]))}" target="_blank" rel="noopener">Waze<span class="ws">to stop ${l.from}</span></a>`:''}</div></div>`).join('');
   // list
   const rows=S.map((s,i)=>[i,s]);
   document.getElementById('cnt').textContent=`· ${sel.size} of ${N} added`;
