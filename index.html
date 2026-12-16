@@ -136,7 +136,7 @@ let sel;
 try{sel=new Set(JSON.parse(localStorage.getItem(key)||'null'))}catch(e){}
 if(!sel||!sel.size) sel=new Set(S.filter(s=>s.att).map(s=>s.id));
 const fromEl=document.getElementById('from'), leaveEl=document.getElementById('leave'), toEl=document.getElementById('to'), toAddr=document.getElementById('toAddr');
-fromEl.innerHTML='<option value="P">Lakeside Pavilion</option><option value="X">Somewhere else (your maps app starts from where you are)</option>'+S.map(s=>`<option value="${s.id}">I'm at ${esc(s.addr)}</option>`).join('');
+fromEl.innerHTML='<option value="P">Lakeside Pavilion</option><option value="X">My current location (your maps app finds it)</option>'+S.map(s=>`<option value="${s.id}">I'm at ${esc(s.addr)}</option>`).join('');
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hm(m){m=Math.round(m);let h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+':'+String(mm).padStart(2,'0')+(h<12?' am':' pm')}
 function dur(a,b){return M[a][b]/60}
