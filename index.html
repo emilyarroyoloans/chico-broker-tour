@@ -107,7 +107,7 @@ body.mopen #mapwrap{transform:none;visibility:visible}
 </section>
 <section id="route">
 <h2>Get directions</h2>
-<div class="row2"><div><label for="from">Starting from</label><select id="from"></select></div><div><label for="leave">Leaving at</label><input type="time" id="leave" value="09:15"></div></div>
+<div><label for="from">Starting from</label><select id="from"></select><input type="hidden" id="leave" value="09:15"></div>
 <div class="endbox"><label for="to">Where do you want to finish?</label><select id="to"><option value="L">At my last home</option><option value="P">Back at Lakeside Pavilion</option><option value="A">Somewhere else (type an address)</option></select><input type="text" id="toAddr" placeholder="Address or place, e.g. 2565 Esplanade, Chico" autocomplete="street-address" hidden></div>
 <p class="note mapsnote">Google Maps and Apple Maps take up to 10 stops at a time, so longer tours open in parts. Waze goes one stop at a time: use the Waze button under each home. Apple Maps multi-stop links need iOS 18.4 or later.</p>
 <div class="summary" id="sum"></div>
