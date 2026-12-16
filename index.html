@@ -95,6 +95,7 @@ body.mopen #mapwrap{transform:none;visibility:visible}
 .eh{display:flex;align-items:center;gap:8px;font-weight:600}.eho{width:28px;height:28px}
 .srcnote{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 </style>
+<script data-goatcounter="https://chicobrokertour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -196,7 +197,8 @@ function render(){
   let [sx,sy]=D.start.xy;const [tx,ty]=[sx,sy];let lead='';if(S.some(s=>Math.hypot(s.xy[0]-sx,s.xy[1]-sy)<24)){sx-=34;sy-=26;lead=`<line x1="${tx}" y1="${ty}" x2="${sx}" y2="${sy}" stroke="#111" stroke-width="2"/><circle cx="${tx}" cy="${ty}" r="3.5" fill="#111"/>`}
   document.getElementById('pins').innerHTML=lead+S.map((s,i)=>[s,i]).sort((a,b)=>((a[1] in pos)-(b[1] in pos))).map(([s,i])=>pin(s,i)).join('')+`<g class="sc" data-x="${sx}" data-y="${sy}"><rect x="${sx-14}" y="${sy-14}" width="28" height="28" rx="7" fill="#111" stroke="#fff" stroke-width="2.5"/><text x="${sx}" y="${sy}" dominant-baseline="central" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Poppins,sans-serif">S</text></g>`;if(window.__zoomPins)window.__zoomPins();
 }
-function toggle(id){if(sel.has(id))sel.delete(id);else sel.add(id);render()}
+function track(p,t){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t||p,event:true})}catch(e){}}
+function toggle(id){const s0=S[byId[id]];if(sel.has(id)){sel.delete(id);track('remove-home-'+s0.n,'Removed #'+s0.n+' '+s0.addr)}else{sel.add(id);track('add-home-'+s0.n,'Added #'+s0.n+' '+s0.addr)}render()}
 document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('details,a'))return;const li=e.target.closest('li[data-id]');if(li)toggle(li.dataset.id)});
 document.getElementById('pins').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)toggle(g.dataset.id)});
 document.getElementById('qa').onclick=()=>{sel=new Set(S.filter(s=>s.att).map(s=>s.id));render()};
@@ -226,6 +228,12 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const prev=
 const up=e=>{P.delete(e.pointerId);last=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('pointerleave',up);
 svg.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
 window.__zoomPins=scalePins;})();
+
+document.addEventListener('click',e=>{const a=e.target.closest('a.btn');if(!a)return;const t=a.textContent.trim();const app=/^Apple/.test(t)?'apple-maps':/^Google/.test(t)?'google-maps':/^Waze/.test(t)?'waze':null;if(app)track('open-'+app+(a.closest('.mini')?'-single-home':'-route'),'Opened '+app.replace('-',' ')+(a.closest('.mini')?' (one home)':' (route)'))},true);
+document.getElementById('qa').addEventListener('click',()=>track('quick-add-attended','Add all agent-attended'));
+document.getElementById('qall').addEventListener('click',()=>track('quick-add-every','Add every home'));
+document.getElementById('qnone').addEventListener('click',()=>track('quick-remove-all','Remove all'));
+document.getElementById('mopen').addEventListener('click',()=>track('open-map','Opened map'));
 </script>
 </body>
 </html>
